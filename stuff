@@ -1,0 +1,152 @@
+class DrawingCanvas {
+private:
+    int width;
+    int height;
+    int* pixels; // allocated on the heap
+
+public:
+    DrawingCanvas(int w, int h)
+        : width(w), height(h) {
+        pixels = new int[width * height]; // heap allocation
+    }
+
+    ~DrawingCanvas() {
+        // destructor releases heap memory
+        delete[] pixels;
+    }
+};
+int main() {
+    DrawingCanvas* canvasPtr = new DrawingCanvas(10, 10);
+    // not automatically called here
+    delete canvasPtr;  // must be manually called
+}
+
+
+class StudySchedule {
+private:
+    int numDays;
+    int* hours; // heap array of hours per day
+
+public:
+    StudySchedule(int days)
+        : numDays(days) {
+        hours = new int[numDays];
+        for (int i = 0; i < numDays; ++i) {
+            hours[i] = 0;
+        }
+    }
+
+    // copy constructor for deep copy
+    StudySchedule(const StudySchedule& other)
+        : numDays(other.numDays) {
+        hours = new int[numDays];
+        for (int i = 0; i < numDays; ++i) {
+            hours[i] = other.hours[i];
+        }
+    }
+
+    ~StudySchedule() {
+        delete[] hours;
+    }
+};
+int main() {
+    StudySchedule s1(7);
+    StudySchedule s2 = s1; // copy constructor automatically called
+}
+
+
+class Money {
+private:
+    int dollars;
+    int cents;
+
+public:
+    Money(int d = 0, int c = 0) : dollars(d), cents(c) {
+        normalize();
+    }
+
+    void normalize() {
+        if (cents >= 100) {
+            dollars += cents / 100;
+            cents = cents % 100;
+        }
+    }
+
+    // operator overloading for +
+    Money operator+(const Money& other) const {
+        Money result(dollars + other.dollars,
+                     cents + other.cents);
+        result.normalize();
+        return result;
+    }
+
+    // comparison, without operator overloading
+    Money add(const Money& other) const {
+        Money result(dollars + other.dollars,
+                     cents + other.cents);
+        result.normalize();
+        return result;
+    }
+};
+
+
+
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Device {
+protected:
+    string name;
+public:
+    Device(string n) : name(n) {}
+
+    virtual void printInfo() const {
+        cout << "Device: " << name << endl;
+    }
+};
+
+class Tablet : public Device {
+private:
+    bool supportsStylus;
+public:
+    Tablet(string n, bool s)
+        : Device(n), supportsStylus(s) {}
+
+    void printInfo() const override {
+        cout << "Tablet: " << name
+             << " (stylus: " << (supportsStylus ? "yes" : "no") 
+             << ")" << endl;
+    }
+
+    void drawSketch() const {
+        cout << name << " is drawing a sketch." << endl;
+    }
+};
+
+int main() {
+    Tablet t("StudyPad", true);
+
+    // polymorphism with pointer to base
+    Device* dPtr = &t;
+    dPtr->printInfo();  // calls Tablet::printInfo because it's virtual
+
+    // Object slicing
+    Device dCopy = t;   // slices off Tablet part
+    dCopy.printInfo();  // calls Device::printInfo
+
+    // Casting back
+    Device* unknown = &t;
+
+    // c-style cast:
+    Tablet* t1 = (Tablet*)unknown;
+
+    // static_cast:
+    Tablet* t2 = static_cast<Tablet*>(unknown);
+
+    t2->drawSketch();   
+
+    return 0;
+}
+
